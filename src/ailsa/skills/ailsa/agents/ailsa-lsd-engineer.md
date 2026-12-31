@@ -159,6 +159,7 @@ unique proton, strong peak."
 ### Adaptive loop
 
 ```
+0. From 25 heavy atoms on: size the first batch by the molecule (see "Enough correlations for the size" in `lsd-search.md`)
 1. Start with MULT + HSQC + heteroatom constraints + DEFF F/FEXP ring exclusion + first batch of 3-5 HMBC
 2. Run LSD
 3. Observe:
@@ -208,6 +209,8 @@ correlations. Rank the current solutions with a caveat.
 │   ├── compound.sol
 │   └── solutions.smi
 ├── iteration_02/
+│   └── ...
+├── iteration_02_blocks/       (the same file with known parts as fixed bonds, if used)
 │   └── ...
 └── iteration_03_<family>/     (one per family in a per-family multiplicity search)
     └── ...

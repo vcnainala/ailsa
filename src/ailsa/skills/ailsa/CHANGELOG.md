@@ -3,6 +3,19 @@
 Each entry says which skill it applies to (see docs/SKILLS.md) and, for a change of behaviour,
 which measurement supports it.
 
+## 0.4.0
+
+Applies to: ailsa (frontier skill). For large molecules, where searches timed out.
+
+- The NMR chemist compares the formula with the spectra (`ailsa analyze formula-check`) and starts
+  from a draft table (`ailsa analyze peak-table`) with scored HMBC peaks. Basis: `docs/PEAK-TABLE.md`
+  (75 solved cases: 94 % of the carbons found, the right H count among the options for 93 %).
+- The LSD engineer sizes the first batch by the molecule and may fix known rings and chains in a
+  second file (`ailsa lsd blocks`), always searched together with the file without them. Basis:
+  same document, searches with LSD 3.5.3 alone. Not yet measured in agent runs.
+- Each step can be left out for a comparison with `AILSA_OFF` (`formula-check`, `peak-table`,
+  `hmbc-scores`, `blocks`).
+
 ## 0.3.6
 
 Applies to: ailsa (frontier skill).

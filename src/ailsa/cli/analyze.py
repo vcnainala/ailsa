@@ -1,7 +1,9 @@
 """CLI commands for analysis tools."""
 
 import json
+import os
 import re
+from pathlib import Path
 
 import click
 
@@ -201,3 +203,133 @@ def analyze_grouping(
         click.echo("")
         click.echo("Note: Close shifts may represent truly different carbons.")
         click.echo("Verify by checking DEPT multiplicities and HMBC connectivity.")
+
+
+def _switched_off(name: str, quiet: bool = False) -> bool:
+    """True when AILSA_OFF names this step (comma-separated), so that a study can run without it."""
+    off = name in {part.strip() for part in os.environ.get("AILSA_OFF", "").split(",")}
+    if off and not quiet:
+        click.echo(json.dumps({"switched_off": name}))
+    return off
+
+
+@analyze.command("peak-table")
+@click.argument("folder", type=click.Path(exists=True, file_okay=False))
+@click.option(
+    "--formula",
+    default=None,
+    help="Molecular formula: keeps as many carbons as it has, best supported first.",
+)
+@click.option(
+    "--correlations/--no-correlations",
+    default=True,
+    help="Also list the scored HMBC peaks (default: yes).",
+)
+@click.option(
+    "--min-score",
+    type=float,
+    default=0.5,
+    help="Leave out HMBC peaks with a lower score (default: 0.5).",
+)
+@click.option(
+    "--format",
+    "output_format",
+    type=click.Choice(["text", "json"]),
+    default="text",
+    help="Output format.",
+)
+def analyze_peak_table(
+    folder: str, formula: str | None, correlations: bool, min_score: float, output_format: str
+) -> None:
+    """Prepare one table of carbons, hydrogens and HMBC peaks from all spectra.
+
+    FOLDER is the compound folder with its Bruker experiments (1/, 2/, ...).
+
+    A draft for checking: rows marked "check" are uncertain, every dropped signal is listed with
+    the reason, and the score of an HMBC peak says how likely it is real, not that it is.
+    """
+    from ailsa.analysis.correlations import read_correlations
+    from ailsa.analysis.peak_table import build_peak_table
+    from ailsa.lsd.generator import parse_molecular_formula
+
+    if _switched_off("peak-table"):
+        return
+    carbons = parse_molecular_formula(formula).get("C", 0) if formula else None
+    try:
+        table = build_peak_table(Path(folder), carbons)
+    except ValueError as err:
+        raise click.ClickException(str(err)) from err
+    scored = (
+        read_correlations(Path(folder), table)
+        if correlations and not _switched_off("hmbc-scores", quiet=True)
+        else []
+    )
+    peaks = [peak for peak in scored if peak.score >= min_score]
+    if output_format == "json":
+        click.echo(
+            json.dumps(
+                {**table.as_dict(), "correlations": [peak.as_dict() for peak in peaks]}, indent=1
+            )
+        )
+        return
+    click.echo(f"{len(table.carbons)} carbons" + (f", {carbons} in {formula}" if carbons else ""))
+    for note in table.notes:
+        click.echo(f"Note: {note}")
+    click.echo("  id    13C     S/N  H        1H                 evidence")
+    for row in table.carbons:
+        options = "/".join(map(str, row.h_options))
+        shifts = " ".join(f"{p:.2f}" for p in row.protons)
+        evidence = "; ".join((["check"] if row.doubtful else []) + row.evidence)
+        click.echo(
+            f"{row.id:4d} {row.ppm:7.2f} {row.snr:7.0f}  {options:8s} {shifts:18s} {evidence}"
+        )
+    if table.hmbc_only:
+        click.echo("Rows seen only in HMBC (ppm): " + " ".join(map(str, table.hmbc_only)))
+    if table.unmatched_hsqc:
+        click.echo(
+            "HSQC peaks without a carbon (1H/13C): "
+            + " ".join(f"{h}/{c}" for h, c in table.unmatched_hsqc)
+        )
+    left_out = [d for d in table.dropped if not d.reason.startswith("foot")]
+    if left_out:
+        click.echo("Left out: " + "; ".join(f"{d.ppm:g} ({d.reason})" for d in left_out))
+    if peaks:
+        click.echo("HMBC peaks, likeliest first (carbon id < id of the carbon with the H, score):")
+        for peak in peaks:
+            pair = " < ".join("|".join(map(str, ids)) for ids in (peak.carbons, peak.protons))
+            click.echo(f"  {pair}  {peak.score:.2f}  ({peak.carbon_ppm:g}/{peak.proton_ppm:g})")
+
+
+@analyze.command("formula-check")
+@click.argument("folder", type=click.Path(exists=True, file_okay=False))
+@click.option("--formula", required=True, help="Molecular formula to compare with the spectra.")
+@click.option(
+    "--format",
+    "output_format",
+    type=click.Choice(["text", "json"]),
+    default="text",
+    help="Output format.",
+)
+def analyze_formula_check(folder: str, formula: str, output_format: str) -> None:
+    """Compare a formula with the spectra before the first run.
+
+    FOLDER is the compound folder with its Bruker experiments (1/, 2/, ...).
+
+    Reports conflicts; an impure sample gives the same picture as a wrong formula. Never changes
+    the formula. The exit code is 0 in both cases.
+    """
+    from ailsa.analysis.formula_check import check_formula
+    from ailsa.analysis.peak_table import build_peak_table
+
+    if _switched_off("formula-check"):
+        return
+    try:
+        report = check_formula(formula, build_peak_table(Path(folder)))
+    except ValueError as err:
+        raise click.ClickException(str(err)) from err
+    if output_format == "json":
+        click.echo(json.dumps(report.as_dict(), indent=1))
+        return
+    click.echo(f"{report.formula}: {report.verdict}")
+    for finding in report.findings:
+        click.echo(f"  {finding.result:8s} {finding.check}: {finding.text}")

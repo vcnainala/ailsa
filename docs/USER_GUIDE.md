@@ -261,6 +261,22 @@ ailsa pick hmbc data/Ibuprofen/7
 
 ### Analysis
 
+#### Formula check and draft peak table
+
+```bash
+ailsa analyze formula-check FOLDER --formula FORMULA [--format text|json]
+ailsa analyze peak-table FOLDER [--formula FORMULA] [--no-correlations] [--min-score 0.5] [--format text|json]
+```
+
+`FOLDER` is the compound folder with its numbered Bruker experiments. The first command compares the
+formula with the spectra and reports conflicts; an impure sample gives the same picture as a wrong
+formula. The second one prepares a draft table of carbons, hydrogen counts and scored HMBC peaks.
+What both can and cannot do is measured in [PEAK-TABLE.md](PEAK-TABLE.md).
+
+```bash
+ailsa analyze peak-table data/PSP --formula C12H12O5
+```
+
 #### Symmetry Analysis
 
 ```bash

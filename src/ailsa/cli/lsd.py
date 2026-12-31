@@ -1798,10 +1798,66 @@ def _record_validation(
     )
 
 
+@lsd.command("blocks")
+@click.argument("lsd_file", type=click.Path(exists=True, dir_okay=False))
+@click.option(
+    "--ring",
+    "rings",
+    multiple=True,
+    help="Atom numbers of a known ring in order, for example 3,4,5,6,7,8. Repeatable.",
+)
+@click.option(
+    "--chain", "chains", multiple=True, help="Atom numbers of a known chain in order. Repeatable."
+)
+@click.option(
+    "--output",
+    "-o",
+    required=True,
+    type=click.Path(dir_okay=False),
+    help="File to write; the input stays unchanged.",
+)
+def lsd_blocks(lsd_file: str, rings: tuple[str, ...], chains: tuple[str, ...], output: str) -> None:
+    """Write a copy of an LSD file with known rings and chains as fixed bonds.
+
+    Search both files: the copy is much faster for large molecules, the original protects
+    against a wrong block.
+    """
+    from ailsa.cli.analyze import _switched_off
+    from ailsa.lsd.blocks import BlockError, add_blocks
+
+    if _switched_off("blocks"):
+        return
+    source, target = Path(lsd_file), Path(output)
+    if not rings and not chains:
+        raise click.UsageError("name at least one --ring or --chain")
+    if target.exists():
+        raise click.ClickException(f"{target} exists; blocks go into a new file")
+    try:
+        numbers = [
+            [[int(a) for a in part.replace(",", " ").split()] for part in group]
+            for group in (rings, chains)
+        ]
+        result = add_blocks(source.read_text(encoding="utf-8"), *numbers)
+    except BlockError as err:
+        raise click.ClickException(str(err)) from err
+    except ValueError as err:
+        raise click.UsageError(f"atom numbers must be integers: {err}") from err
+    target.write_text(result.text, encoding="utf-8")
+    click.echo(
+        f"{target}: {len(result.added)} bonds added, {len(result.already)} were fixed already. "
+        f"Search {source} as well."
+    )
+
+
 @lsd.command("validate")
 @click.argument("lsd_file", type=click.Path())
-@click.option("--previous", "previous", type=click.Path(), default=None,
-              help="LSD file of the previous iteration (enables the diff checks).")
+@click.option(
+    "--previous",
+    "previous",
+    type=click.Path(),
+    default=None,
+    help="LSD file of the previous iteration (enables the diff checks).",
+)
 @click.option("--formula", default=None, help="Molecular formula for the H budget.")
 @click.option("--iteration", type=int, default=None, help="Iteration number (default: inventory).")
 @click.option(

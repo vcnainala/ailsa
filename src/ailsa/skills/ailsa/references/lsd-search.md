@@ -8,6 +8,8 @@ diagnostic specialist check runs against it.
 ## Contents
 
 - DUPL and MAXS: keep every atom assignment
+- Enough correlations for the size
+- Known parts as fixed bonds
 - Fragment goodlist
 - Per-family multiplicity search
 
@@ -22,6 +24,42 @@ Write both lines in every LSD file. Without `DUPL 1`, LSD keeps only one, arbitr
 assignment per structure, and the atom-by-atom ranking may judge a right structure by a wrong
 assignment. `DUPL 1` can multiply the solution count; `MAXS` caps it. A count equal to the cap
 means the list is incomplete: add constraints or report it.
+
+## Enough correlations for the size
+
+LSD needs correlations in proportion to the molecule. Measured with 8 s per search on solved cases
+from 25 heavy atoms on, with a random part of their HMBC lines: at 0.4 lines per heavy atom one
+search in five finished, at 0.8 two in five, at 1.2 three in four, at 1.4 nearly all. An ideal
+molecule of 52 heavy atoms behaved the same: no solution up to 35 lines, nearly always solutions
+within seconds from 74 lines on.
+
+- From 25 heavy atoms on, do not start with 3-5 lines. Put all correlations the NMR chemist calls
+  unambiguous into the first file, aiming at one HMBC line per heavy atom or more, and take lines
+  out again when there is no solution.
+- A search that times out with fewer lines than heavy atoms needs more lines, not more time. Ask
+  the NMR chemist for further correlations with a [REANALYSIS-REQUEST].
+- Do not fill up with doubtful peaks: one wrong line excludes the right structure. In the same
+  measurement, adding every peak scored above 0.95 to a complete list lost more structures than it
+  found.
+
+## Known parts as fixed bonds
+
+When the search is too slow although all safe correlations are in, a ring or chain whose atoms and
+order the COSY and HMBC peaks already show can be fixed in a second file:
+
+```bash
+ailsa lsd blocks {work_dir}/iteration_NN/compound.lsd --ring 3,4,5,6,7,8 --chain 12,13,14 \
+    --output {work_dir}/iteration_NN_blocks/compound.lsd
+```
+
+- `--ring` and `--chain` take atom numbers in the order of the bonds and can be repeated. The
+  command adds the missing BOND lines, extends `bond_constraints` in the inventory, and refuses a
+  bond that breaks a valence. It never changes the input file.
+- Name a block only from correlations, atom by atom, never from an expected class of compound.
+- Always search the file without blocks as well, and rank the union of both, like the families
+  below. A structure found only with the block is reported as resting on it.
+- A ring that contains a heteroatom adds BOND lines to it: give the evidence for each to the
+  devil's advocate (gate G-PROP-EVIDENCE).
 
 ## Fragment goodlist
 

@@ -50,6 +50,10 @@ Older planning records can be read at commit
 - **pyLSD orchestration is deprecated** in favour of ELIM escalation; `ailsa pylsd run` only warns. *P*: `phases/80-…`.
 - **An uncertain inference never becomes a hard constraint.** Statistics advise; spectra (DEPT, HSQC, HMBC) always
   win. An aromatic ring has to emerge from the constraints instead of being drawn in.
+- **Scored HMBC peaks are a hint for the agents, never LSD lines by themselves.** A list chosen by score alone kept the
+  right structure in 12 of 75 solved cases, the agents' own lines in 70. Evidence: `docs/PEAK-TABLE.md`.
+- **Known rings and chains may be fixed as bonds in a second file, never in the only one.** This narrows the rule above
+  that a ring has to emerge from the constraints: the search without the block always runs too. Evidence: same document.
 - **Search every viable multiplicity family** before accepting a result; a good shift match does not show that the
   right family was searched. Evidence: `references/multiplicity-ambiguity.md` in the skill.
 
@@ -93,7 +97,8 @@ Older planning records can be read at commit
   advance (38 of 50 against 20). Model, skill and database changed together, so no part of the gain can be assigned.
 - **Mixed skill states in the campaign were accepted** on cost grounds; the table in `docs/BENCHMARK.md` states them.
 - **Large molecules fail in generation, not in ranking**: the true structure is mostly absent from LSD's candidates, so
-  better ranking cannot recover it. A second structure generator is the open idea.
+  better ranking cannot recover it. A second structure generator is the open idea. Part of the cause is measured:
+  searches with fewer HMBC lines than heavy atoms rarely finish. Evidence: `docs/PEAK-TABLE.md`.
 - **A small open-weight model could not run the full workflow** (three development datasets, none solved in 6 h each);
   the lean skill stays available (`docs/AILSA-LITE.md`). *P*: `STATE.md`.
 - **Grading is separate from solving** and never uses the run's own claim; answer keys never lie on the compute host.

@@ -455,7 +455,7 @@ def test_case_engineer_spawn_prompt_names_budget() -> None:
 
 
 def test_index_version_and_changelog_budget() -> None:
-    assert 'version: "0.3.6"' in _read("INDEX.md")
+    assert 'version: "0.4.0"' in _read("INDEX.md")
     changelog = _read("CHANGELOG.md")
     current = changelog.split("## 0.3.5", 1)[1].split("\n## ", 1)[0]
     assert "COSY" in current and "fixed bond" in current
@@ -475,3 +475,15 @@ def test_neutral_wording_in_every_role() -> None:
         assert word not in analyst
     entry = _read("CHANGELOG.md").split("## 0.3.6", 1)[1].split("\n## ", 1)[0]
     assert "Neutral wording" in entry
+
+
+def test_large_molecule_steps_are_offered_and_optional() -> None:
+    """The draft table is checked by the chemist, a block never replaces the open search."""
+    chemist = _read("agents/ailsa-nmr-chemist.md")
+    assert "ailsa analyze formula-check" in chemist and "ailsa analyze peak-table" in chemist
+    assert "no score makes a peak a constraint" in chemist
+    assert "Formula check:" in chemist.split("[SETUP-COMPLETE]\n", 1)[1]
+    search = _read("references/lsd-search.md")
+    blocks = search.split("## Known parts as fixed bonds", 1)[1].split("\n## ", 1)[0]
+    assert "ailsa lsd blocks" in blocks and "Always search the file without blocks" in blocks
+    assert "Enough correlations for the size" in _read("agents/ailsa-lsd-engineer.md")

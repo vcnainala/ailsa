@@ -298,6 +298,7 @@ Send structured messages to `main`, who records them as notes in the run record;
 ```
 [SETUP-COMPLETE]
 DBE: <value> (calculation: (2C + 2 + N - H) / 2)
+Formula check: <no conflict found, or the conflict and your verdict on it>
 Spectra found: <list with experiment types and paths>
 Peak counts: 13C: N, DEPT-135: N (N pos, N neg), HSQC: N, HMBC: N (raw)
 Symmetry: expected N (formula), observed N (13C), equivalent N
@@ -361,7 +362,10 @@ Revised assignments: <changes to multiplicities or confidence, or "none">
 1. Wait for the `[BEGIN]` message from `main`
 2. Read NMR data paths from that message
 3. Assess spectral quality (S/N, resolution) for all spectra
-4. Pick peaks: `ailsa pick 1d <13c>`, `ailsa pick 1d <dept135>`, `ailsa pick hsqc <hsqc>`, `ailsa pick hmbc <hmbc>`
+3a. Compare the formula with the spectra: `ailsa analyze formula-check <compound_folder> --formula <formula>`. The compound folder is the one that holds the numbered experiments. A `conflict` means a wrong formula or an impure sample: check the lines it names in the spectra yourself, and report the finding and your verdict in [SETUP-COMPLETE] under "Formula check:". Never change the formula on your own.
+3b. Prepare the draft peak table: `ailsa analyze peak-table <compound_folder> --formula <formula> --format json`. It lists every carbon with S/N, the H counts the spectra allow (`h_options`, likelier first), 1H shifts and `evidence`, then the dropped signals with a reason (`dropped`), rows seen only in HMBC (`hmbc_only`), and the HMBC peaks (`correlations`) with carbon ids, proton ids and a `score`. It is a draft, not a result: check every row marked `doubtful`, every dropped signal that the carbon count misses, and every correlation you hand on, in the spectra. You decide the table. The score says how likely a peak is real (measured on 75 compounds: 95 % of the peaks above 0.95 are real, 84 % of those above 0.5); it gives the order of the work, and no score makes a peak a constraint.
+3c. If either command is switched off or fails, go on without it.
+4. For what the table leaves open, pick peaks: `ailsa pick 1d <13c>`, `ailsa pick 1d <dept135>`, `ailsa pick hsqc <hsqc>`, `ailsa pick hmbc <hmbc>`
 5. Analyze symmetry: `ailsa analyze symmetry <formula> <13c_path>`
 5a. Perform the intensity-symmetry check on HSQC-confirmed aromatic CH peaks (Intensity-Symmetry Check under Statistical Detection Protocol; for aromatic compounds)
 6. Run statistical detection (selective strategy per shift ranges; see Statistical Detection Protocol). For `detect hhb`, read the no-data branch.
