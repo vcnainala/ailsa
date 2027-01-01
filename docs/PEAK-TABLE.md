@@ -1,7 +1,8 @@
 # Formula check, draft peak table, scored HMBC peaks and known parts
 
 Four steps for large molecules, where LSD searches timed out. All were measured with fixed code and LSD 3.5.3
-alone. **No agent run has used them yet**, so nothing here says that AILSA solves more compounds with them.
+alone. **Four agent runs have
+used them so far, and they show no clear gain** (last section), so nothing here says that AILSA solves more compounds with them.
 
 | Step | Command | Switch it off |
 |---|---|---|
@@ -106,3 +107,19 @@ finished structures.
 
 - Agent runs with and without each step, on compounds of 25 heavy atoms and more.
 - `ailsa-lite` does not use these steps yet.
+
+## Agent runs so far
+
+Four blind runs with skill 0.4.0, each compound compared with its first run with skill 0.3.6 (claude-opus-5-6):
+
+| heavy atoms | first run | with the new steps |
+|---|---|---|
+| 50 | no structure | no structure; a model safety filter stopped the run before the first search |
+| 52 | no structure | no structure; 3 searches, 2 timed out, 1 at the cap of 20,000 |
+| 32 | right, low confidence, 31 min, $13.30 | right, low confidence, 30 min, $14.01 |
+| 32 | right, low confidence, 32 min, $9.70 | right, low confidence, 25 min, $10.95 |
+
+"Right" means the published constitution. The first runs shared the computer with a second run, so the times are not
+strictly comparable. Known parts as fixed bonds were used in one run, after two searches at the cap: with two rings and
+three heteroatom positions fixed the search ended with 515 structures, with the rings alone with 4,726. Skill 0.4.1
+moves that decision before the first search; this has not been measured.

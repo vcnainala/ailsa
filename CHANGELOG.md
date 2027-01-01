@@ -8,13 +8,13 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
-- For large molecules, whose searches timed out (skill 0.4.0, `docs/PEAK-TABLE.md`):
+- For large molecules, whose searches timed out (skill 0.4.1, `docs/PEAK-TABLE.md`):
   `ailsa analyze formula-check` compares a formula with the spectra before the first run;
   `ailsa analyze peak-table` prepares a draft table of carbons, hydrogens and scored HMBC peaks
   from all spectra of a compound; `ailsa lsd blocks` writes a copy of an LSD file with known rings
   and chains as fixed bonds. The skill sizes the first batch of correlations by the molecule. Each
-  step can be left out with `AILSA_OFF`. Measured with fixed code and LSD alone, not yet in agent
-  runs.
+  step can be left out with `AILSA_OFF`. Measured with fixed code and LSD alone; four agent runs
+  show no clear gain yet.
 - `tools/run-viewer/`: the run viewer. `ailsa-view` builds one self-contained web page from a
   finished run record (chemist and expert views, all spectra, team messages, solver runs,
   candidates, replay) and opens it in the browser. Not part of the installed package yet.

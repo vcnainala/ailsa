@@ -3,6 +3,16 @@
 Each entry says which skill it applies to (see docs/SKILLS.md) and, for a change of behaviour,
 which measurement supports it.
 
+## 0.4.1
+
+Applies to: ailsa (frontier skill).
+
+- From 25 heavy atoms on, the LSD engineer decides before the first search, not after a timeout,
+  whether a known ring or chain is fixed in a second file. Basis: four agent runs with 0.4.0. In one
+  the step came up only after a timeout and the time budget ended first; in one a search at the
+  cap of 20,000 structures ended with 515 once two rings and three heteroatom positions were fixed
+  (4,726 without those positions). The earlier decision itself is not yet measured.
+
 ## 0.4.0
 
 Applies to: ailsa (frontier skill). For large molecules, where searches timed out.

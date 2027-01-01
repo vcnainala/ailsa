@@ -44,8 +44,11 @@ within seconds from 74 lines on.
 
 ## Known parts as fixed bonds
 
-When the search is too slow although all safe correlations are in, a ring or chain whose atoms and
-order the COSY and HMBC peaks already show can be fixed in a second file:
+A ring or chain whose atoms and order the COSY and HMBC peaks already show can be fixed in a second
+file. From 25 heavy atoms on, decide this before the first search, not after a timeout: ask for each
+ring or chain whether the correlations show every atom and its place, and if so search both files in
+the first round. Below that size, use it when the search is too slow or ends at the solution cap.
+Without such a ring or chain, write "no known part" with the reason and search the plain file.
 
 ```bash
 ailsa lsd blocks {work_dir}/iteration_NN/compound.lsd --ring 3,4,5,6,7,8 --chain 12,13,14 \

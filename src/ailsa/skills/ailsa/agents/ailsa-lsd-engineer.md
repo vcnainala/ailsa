@@ -159,7 +159,8 @@ unique proton, strong peak."
 ### Adaptive loop
 
 ```
-0. From 25 heavy atoms on: size the first batch by the molecule (see "Enough correlations for the size" in `lsd-search.md`)
+0. From 25 heavy atoms on: size the first batch by the molecule (see "Enough correlations for the size" in `lsd-search.md`),
+   and decide before the first search whether a known ring or chain is fixed in a second file ("Known parts as fixed bonds", same file)
 1. Start with MULT + HSQC + heteroatom constraints + DEFF F/FEXP ring exclusion + first batch of 3-5 HMBC
 2. Run LSD
 3. Observe:

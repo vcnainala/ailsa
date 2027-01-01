@@ -455,7 +455,7 @@ def test_case_engineer_spawn_prompt_names_budget() -> None:
 
 
 def test_index_version_and_changelog_budget() -> None:
-    assert 'version: "0.4.0"' in _read("INDEX.md")
+    assert 'version: "0.4.1"' in _read("INDEX.md")
     changelog = _read("CHANGELOG.md")
     current = changelog.split("## 0.3.5", 1)[1].split("\n## ", 1)[0]
     assert "COSY" in current and "fixed bond" in current
